@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-arch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="arch-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#334155" stroke-width="0.5" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="400" fill="url(#grad-arch)"/>
+  <rect width="600" height="400" fill="url(#arch-grid)"/>
+  
+  <!-- Architecture House Line Art -->
+  <g transform="translate(180, 80)">
+    <!-- Roof -->
+    <polygon points="120,30 20,110 220,110" fill="none" stroke="#C2410C" stroke-width="4" stroke-linejoin="round"/>
+    <!-- House body -->
+    <rect x="45" y="110" width="150" height="120" fill="#1E293B" stroke="#94A3B8" stroke-width="2.5"/>
+    <!-- Door -->
+    <rect x="100" y="160" width="40" height="70" fill="#334155" stroke="#C2410C" stroke-width="2"/>
+    <!-- Windows -->
+    <rect x="60" y="130" width="28" height="28" fill="#0F4C5C" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="152" y="130" width="28" height="28" fill="#0F4C5C" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- Precision dimension line -->
+    <line x1="30" y1="240" x2="210" y2="240" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4,4"/>
+  </g>
+  
+  <text x="300" y="340" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="1">STANDAR KONSTRUKSI &amp; HUNIAN</text>
+  <text x="300" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="600" fill="#94A3B8" text-anchor="middle">EDUKASI TEKNIS &bull; RUMAHCRAFT</text>
+  
+  <!-- Badge Kategori RUMAHCRAFT -->
+  <rect x="25" y="25" width="130" height="28" rx="6" fill="#C2410C"/>
+  <text x="90" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">PANDUAN UTAMA</text>
+</svg>

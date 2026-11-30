@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-maint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#451A03"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#grad-maint)"/>
+  
+  <!-- Grease Trap / Maintenance Diagram -->
+  <g transform="translate(100, 70)">
+    <!-- Trap Box -->
+    <rect x="50" y="50" width="300" height="180" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="2.5"/>
+    
+    <!-- Baffles -->
+    <rect x="140" y="50" width="10" height="130" fill="#475569"/>
+    <rect x="230" y="100" width="10" height="130" fill="#475569"/>
+    
+    <!-- Grease layer -->
+    <rect x="55" y="65" width="80" height="25" fill="#D97706" opacity="0.8" rx="2"/>
+    <text x="95" y="81" font-family="'Plus Jakarta Sans', sans-serif" font-size="9" font-weight="700" fill="#FEF3C7" text-anchor="middle">LEMAK PADAT</text>
+    
+    <text x="200" y="255" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#FDE68A" text-anchor="middle">PERAWATAN BAK GREASE TRAP MANDIRI</text>
+  </g>
+  
+  <!-- Badge Kategori RUMAHCRAFT -->
+  <rect x="25" y="25" width="185" height="28" rx="6" fill="#C2410C"/>
+  <text x="117" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">PERAWATAN RUMAH TANGGA</text>
+
+  <!-- Watermark logo -->
+  <text x="575" y="380" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#94A3B8" text-anchor="end" opacity="0.6">RUMAHCRAFT TEKNIK</text>
+</svg>

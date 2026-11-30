@@ -80,19 +80,28 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($articles as $art)
                         <tr class="hover:bg-slate-50/70 transition-colors">
-                            <!-- Judul & Kategori -->
+                            <!-- Judul & Kategori dengan Thumbnail -->
                             <td class="py-4 px-6 max-w-md">
-                                <div class="space-y-1">
-                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-[#2A5C82] border border-orange-200/50">
-                                        {{ $art->category->name }}
-                                    </span>
-                                    <a href="{{ route('admin.articles.edit', $art->id) }}" class="font-bold text-sm text-slate-900 hover:text-[#2A5C82] transition-colors block line-clamp-1">
-                                        {{ $art->title }}
+                                <div class="flex items-start gap-3">
+                                    <a href="{{ route('admin.articles.edit', $art->id) }}" class="w-14 h-14 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 block group shadow-2xs">
+                                        <img 
+                                            src="{{ $art->thumbnail_url }}" 
+                                            alt="{{ $art->thumbnail_alt }}" 
+                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                            onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';">
                                     </a>
-                                    <div class="flex items-center space-x-2 text-[11px] text-slate-400">
-                                        <span>Penulis: {{ $art->admin->name ?? 'Redaksi' }}</span>
-                                        <span>•</span>
-                                        <span>{{ $art->reading_time }} mnt baca</span>
+                                    <div class="space-y-1 min-w-0">
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-[#2A5C82] border border-orange-200/50">
+                                            {{ $art->category->name }}
+                                        </span>
+                                        <a href="{{ route('admin.articles.edit', $art->id) }}" class="font-bold text-sm text-slate-900 hover:text-[#2A5C82] transition-colors block line-clamp-1">
+                                            {{ $art->title }}
+                                        </a>
+                                        <div class="flex items-center space-x-2 text-[11px] text-slate-400">
+                                            <span>Penulis: {{ $art->admin->name ?? 'Redaksi' }}</span>
+                                            <span>•</span>
+                                            <span>{{ $art->reading_time }} mnt baca</span>
+                                        </div>
                                     </div>
                                 </div>
                             </td>

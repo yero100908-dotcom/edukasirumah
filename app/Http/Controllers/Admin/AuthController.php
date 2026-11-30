@@ -27,22 +27,39 @@ class AuthController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $validated = $request->validate([
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
             'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
+        $inputEmail = strtolower(trim($validated['email']));
+        $password = $validated['password'];
         $remember = $request->boolean('remember');
 
-        if (Auth::guard('admin')->attempt($credentials, $remember)) {
+        // 1. Coba autentikasi dengan email yang diinput (case-insensitive)
+        if (Auth::guard('admin')->attempt(['email' => $inputEmail, 'password' => $password], $remember)) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali di Panel Redaksi RumahCraft.');
+                ->with('success', 'Selamat datang kembali di Panel Redaksi.');
+        }
+
+        // 2. Coba domain alias alternatif (@rumahcraft.id <-> @edukasirumahan.id)
+        $aliasEmail = null;
+        if (str_ends_with($inputEmail, '@rumahcraft.id')) {
+            $aliasEmail = str_replace('@rumahcraft.id', '@edukasirumahan.id', $inputEmail);
+        } elseif (str_ends_with($inputEmail, '@edukasirumahan.id')) {
+            $aliasEmail = str_replace('@edukasirumahan.id', '@rumahcraft.id', $inputEmail);
+        }
+
+        if ($aliasEmail && Auth::guard('admin')->attempt(['email' => $aliasEmail, 'password' => $password], $remember)) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('admin.dashboard'))
+                ->with('success', 'Selamat datang kembali di Panel Redaksi.');
         }
 
         return back()->withErrors([
@@ -64,4 +81,3 @@ class AuthController extends Controller
             ->with('info', 'Anda telah berhasil keluar dari sesi admin.');
     }
 }
-

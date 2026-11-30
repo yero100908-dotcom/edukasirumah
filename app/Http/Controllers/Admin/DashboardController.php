@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\Glossary;
+use App\Models\MaintenanceChecklist;
+use App\Models\Troubleshooting;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -20,6 +23,10 @@ class DashboardController extends Controller
         $totalScheduled = Article::where('status', 'scheduled')->count();
         $totalViews = Article::sum('views_count');
         $pendingCommentsCount = Comment::where('is_approved', false)->count();
+
+        $totalTroubleshootings = Troubleshooting::count();
+        $totalGlossaries = Glossary::count();
+        $totalChecklists = MaintenanceChecklist::count();
 
         // 5 artikel dengan pembaca terbanyak
         $topArticles = Article::with(['category', 'admin'])
@@ -46,6 +53,9 @@ class DashboardController extends Controller
             'totalScheduled',
             'totalViews',
             'pendingCommentsCount',
+            'totalTroubleshootings',
+            'totalGlossaries',
+            'totalChecklists',
             'topArticles',
             'recentPendingComments',
             'recentArticles'

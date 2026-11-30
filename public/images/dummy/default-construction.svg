@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="grad-const" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#334155" stroke-width="0.5" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="400" fill="url(#grad-const)"/>
+  <rect width="600" height="400" fill="url(#grid-pattern)"/>
+  
+  <!-- Foundation Structure Vector -->
+  <polygon points="220,110 380,110 460,280 140,280" fill="#334155" stroke="#C2410C" stroke-width="3"/>
+  <circle cx="260" cy="170" r="22" fill="#475569" stroke="#64748B"/>
+  <circle cx="330" cy="165" r="26" fill="#475569" stroke="#64748B"/>
+  <circle cx="390" cy="180" r="20" fill="#475569" stroke="#64748B"/>
+  <circle cx="210" cy="235" r="28" fill="#475569" stroke="#64748B"/>
+  <circle cx="300" cy="230" r="30" fill="#64748B" stroke="#94A3B8"/>
+  <circle cx="380" cy="235" r="28" fill="#475569" stroke="#64748B"/>
+  
+  <rect x="235" y="55" width="130" height="55" fill="#475569" stroke="#94A3B8" stroke-width="2" rx="4"/>
+  <text x="300" y="88" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#F8FAFC" text-anchor="middle" letter-spacing="1">SLOOF BETON 15x20</text>
+  
+  <!-- Base layer -->
+  <rect x="110" y="280" width="380" height="40" fill="#1E293B" stroke="#E2E8F0" stroke-width="1.5" rx="3"/>
+  <text x="300" y="305" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#E2E8F0" text-anchor="middle">AANSTAMPING BATU KOSONG</text>
+  
+  <!-- Badge Kategori RUMAHCRAFT -->
+  <rect x="25" y="25" width="165" height="28" rx="6" fill="#C2410C"/>
+  <text x="107" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">KONSTRUKSI &amp; PONDASI</text>
+
+  <!-- Watermark logo -->
+  <text x="575" y="380" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="end" opacity="0.6">RUMAHCRAFT TEKNIK</text>
+</svg>

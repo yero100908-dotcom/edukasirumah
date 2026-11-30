@@ -78,6 +78,49 @@
 
     </div>
 
+    <!-- SEKSI EDUKASI & GLOSARIUM KONTROL CEPAT -->
+    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Pusat Kelola Edukasi Teknis</span>
+                <h3 class="font-display font-bold text-base text-white">Sinkronisasi Konten Diagnosa, Glosarium &amp; Checklist</h3>
+            </div>
+            <span class="text-xs text-slate-400">Tersambung langsung ke frontend publik</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Diagnosa Masalah -->
+            <a href="{{ route('admin.troubleshootings.index') }}" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-orange-500/50 rounded-xl p-4 transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-white group-hover:text-orange-400 transition-colors">Diagnosa Masalah Rumah</span>
+                    <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-mono font-bold">{{ $totalTroubleshootings }} Kasus</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-snug">Gejala, penyebab &amp; solusi retak, rembes, pipa mampet.</p>
+                <span class="text-[11px] text-orange-400 font-semibold mt-3 block group-hover:translate-x-1 transition-transform">Kelola Kasus &rarr;</span>
+            </a>
+
+            <!-- Glosarium Istilah -->
+            <a href="{{ route('admin.glossaries.index') }}" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-orange-500/50 rounded-xl p-4 transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-white group-hover:text-orange-400 transition-colors">Glosarium Istilah A–Z</span>
+                    <span class="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded font-mono font-bold">{{ $totalGlossaries }} Istilah</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-snug">Kamus istilah teknis konstruksi, sipil &amp; plumbing.</p>
+                <span class="text-[11px] text-orange-400 font-semibold mt-3 block group-hover:translate-x-1 transition-transform">Kelola Istilah &rarr;</span>
+            </a>
+
+            <!-- Checklist Perawatan -->
+            <a href="{{ route('admin.checklists.index') }}" class="group bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-orange-500/50 rounded-xl p-4 transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-white group-hover:text-orange-400 transition-colors">Checklist Perawatan</span>
+                    <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono font-bold">{{ $totalChecklists }} Item</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-snug">Jadwal inspeksi bulanan, 6-bulanan &amp; tahunan.</p>
+                <span class="text-[11px] text-orange-400 font-semibold mt-3 block group-hover:translate-x-1 transition-transform">Kelola Checklist &rarr;</span>
+            </a>
+        </div>
+    </div>
+
     <!-- BARIS 2: 5 ARTIKEL TERPOPULER & KOMENTAR MENUNGGU MODERASI -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -99,9 +142,16 @@
                 @foreach($topArticles as $idx => $art)
                     <div class="p-4 flex items-center justify-between hover:bg-slate-50/70 transition-colors">
                         <div class="flex items-center space-x-3 min-w-0 pr-4">
-                            <span class="font-display font-extrabold text-lg text-slate-300 w-6 shrink-0">
+                            <span class="font-display font-extrabold text-lg text-slate-300 w-6 shrink-0 text-center">
                                 {{ sprintf('%02d', $idx + 1) }}
                             </span>
+                            <div class="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                                <img 
+                                    src="{{ $art->thumbnail_url }}" 
+                                    alt="{{ $art->thumbnail_alt }}" 
+                                    class="w-full h-full object-cover"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';">
+                            </div>
                             <div class="truncate">
                                 <a href="{{ route('articles.show', $art->slug) }}" target="_blank" class="font-semibold text-sm text-slate-800 hover:text-[#C2410C] transition-colors truncate block">
                                     {{ $art->title }}

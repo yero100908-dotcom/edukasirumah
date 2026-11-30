@@ -88,6 +88,18 @@
         <main class="lg:col-span-8">
             <article class="max-w-[72ch]">
 
+                <!-- BANNER THUMBNAIL UTAMA ARTIKEL (DUMMY ATAU UPLOAD ASLI) -->
+                <div class="mb-8 rounded-2xl overflow-hidden border border-slate-200/90 shadow-2xs bg-slate-900 aspect-video sm:aspect-21/10 relative group">
+                    <img 
+                        src="{{ $article->thumbnail_url }}" 
+                        alt="{{ $article->thumbnail_alt }}" 
+                        onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';"
+                        class="w-full h-full object-cover">
+                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-slate-900/80 backdrop-blur-xs text-white text-[11px] rounded-md font-mono">
+                        {{ $article->category->name }}
+                    </div>
+                </div>
+
                 <!-- DAFTAR ISI OTOMATIS (TABLE OF CONTENTS) -->
                 @if(count($toc) > 0)
                     <div class="mb-10 p-5 sm:p-6 bg-white border border-slate-200 rounded-xl shadow-2xs" x-data="{ tocOpen: true }">
@@ -152,18 +164,31 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                             @foreach($relatedArticles as $rel)
-                                <a href="{{ route('articles.show', $rel->slug) }}" class="group bg-white border border-slate-200 p-4 rounded-lg hover:border-slate-300 transition-all flex flex-col justify-between">
-                                    <div class="space-y-2">
-                                        <span class="text-[10px] font-semibold text-[#C2410C] uppercase tracking-wider">
-                                            {{ $rel->category->name }}
-                                        </span>
-                                        <h4 class="font-display font-bold text-sm text-slate-900 group-hover:text-[#C2410C] transition-colors line-clamp-2 leading-snug">
-                                            {{ $rel->title }}
-                                        </h4>
+                                <a href="{{ route('articles.show', $rel->slug) }}" class="group bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition-all flex flex-col justify-between shadow-2xs">
+                                    <div>
+                                        <div class="aspect-video w-full bg-slate-900 overflow-hidden relative">
+                                            <img 
+                                                src="{{ $rel->thumbnail_url }}" 
+                                                alt="{{ $rel->thumbnail_alt }}" 
+                                                loading="lazy"
+                                                onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';"
+                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                            <div class="absolute top-2.5 left-2.5">
+                                                <span class="px-2 py-0.5 bg-slate-900/85 backdrop-blur-xs text-white text-[9px] font-bold uppercase rounded">
+                                                    {{ $rel->category->name }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3.5 space-y-1.5">
+                                            <h4 class="font-display font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#C2410C] transition-colors line-clamp-2 leading-snug">
+                                                {{ $rel->title }}
+                                            </h4>
+                                        </div>
                                     </div>
-                                    <span class="text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-50">
-                                        {{ $rel->reading_time }} menit baca
-                                    </span>
+                                    <div class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between">
+                                        <span>{{ $rel->reading_time }} menit baca</span>
+                                        <span class="text-[#C2410C] font-semibold group-hover:underline">Baca &rarr;</span>
+                                    </div>
                                 </a>
                             @endforeach
                         </div>
@@ -321,22 +346,34 @@
                 <div class="divide-y divide-slate-100">
                     @foreach($relevantArticles as $index => $relArticle)
                         <article class="py-3.5 first:pt-0 last:pb-0 group">
-                            <div class="flex items-start space-x-3.5">
-                                <span class="font-display text-xl font-black text-slate-300 group-hover:text-[#C2410C] transition-colors tabular-nums shrink-0 mt-0.5">
+                            <div class="flex items-start gap-3">
+                                <!-- Nomor Urut 01 - 05 -->
+                                <span class="font-display text-xl font-black text-slate-300 group-hover:text-[#C2410C] transition-colors tabular-nums shrink-0 mt-0.5 w-6 text-center">
                                     {{ sprintf('%02d', $index + 1) }}
                                 </span>
+
+                                <!-- Thumbnail Proporsional (Fallback Aman Bawaan) -->
+                                <a href="{{ route('articles.show', $relArticle->slug) }}" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/90 shrink-0 group-hover:border-orange-300 transition-all shadow-2xs block">
+                                    <img 
+                                        src="{{ $relArticle->thumbnail_url }}" 
+                                        alt="{{ $relArticle->thumbnail_alt }}" 
+                                        loading="lazy"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <div class="absolute inset-0 bg-slate-900/5 group-hover:bg-transparent transition-colors"></div>
+                                </a>
                                 
-                                <div class="space-y-1 min-w-0">
+                                <div class="flex-1 space-y-1 min-w-0">
                                     <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
-                                        <span class="font-medium text-[#C2410C]">
+                                        <span class="font-bold text-[#C2410C] truncate max-w-[110px]">
                                             {{ $relArticle->category->name }}
                                         </span>
                                         <span>•</span>
-                                        <span>{{ number_format($relArticle->views_count, 0, ',', '.') }} baca</span>
+                                        <span class="shrink-0">{{ number_format($relArticle->views_count, 0, ',', '.') }} baca</span>
                                     </div>
 
                                     <h4 class="font-display font-bold text-xs sm:text-sm text-slate-800 group-hover:text-[#C2410C] transition-colors leading-snug line-clamp-2">
-                                        <a href="{{ route('articles.show', $relArticle->slug) }}">
+                                        <a href="{{ route('articles.show', $relArticle->slug) }}" title="{{ $relArticle->title }}">
                                             {{ $relArticle->title }}
                                         </a>
                                     </h4>

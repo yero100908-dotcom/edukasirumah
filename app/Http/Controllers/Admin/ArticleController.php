@@ -72,7 +72,10 @@ class ArticleController extends Controller
             'content' => ['required', 'string'],
             'status' => ['required', 'in:draft,scheduled,published'],
             'published_at' => ['nullable', 'date'],
-            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:5120'],
+            'thumbnail_url_input' => ['nullable', 'string', 'max:500'],
+            'thumbnail_alt' => ['nullable', 'string', 'max:255'],
+            'views_count' => ['nullable', 'integer', 'min:0'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['exists:tags,id'],
             'new_tags' => ['nullable', 'string', 'max:255'],
@@ -83,8 +86,8 @@ class ArticleController extends Controller
             'excerpt.required' => 'Ringkasan panduan wajib diisi (maksimal 2 kalimat).',
             'content.required' => 'Konten panduan teknis wajib diisi.',
             'status.required' => 'Pilih status publikasi.',
-            'thumbnail.image' => 'File thumbnail harus berupa gambar.',
-            'thumbnail.max' => 'Ukuran thumbnail maksimal 3MB.',
+            'thumbnail.image' => 'File thumbnail harus berupa gambar yang valid (JPG, PNG, WebP, atau SVG).',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 5MB.',
         ]);
 
         // Generate slug unik
@@ -96,17 +99,18 @@ class ArticleController extends Controller
             $counter++;
         }
 
-        // Upload thumbnail jika ada
+        // Tentukan path thumbnail (Upload File atau URL Manual)
         $thumbnailPath = null;
         if ($request->hasFile('thumbnail')) {
             $file = $request->file('thumbnail');
             $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('uploads/thumbnails'), $fileName);
             $thumbnailPath = 'uploads/thumbnails/' . $fileName;
+        } elseif (!empty($validated['thumbnail_url_input'])) {
+            $thumbnailPath = trim($validated['thumbnail_url_input']);
         }
 
-        // Tentukan tanggal publikasi secara presisi:
-        // Jika status "published" (Tayang Sekarang) -> published_at WAJIB NOW agar langsung tampil di frontend
+        // Tentukan tanggal publikasi secara presisi
         if ($validated['status'] === 'published') {
             $publishedAt = now();
         } elseif ($validated['status'] === 'scheduled') {
@@ -125,9 +129,10 @@ class ArticleController extends Controller
             'excerpt' => $validated['excerpt'],
             'content' => $validated['content'],
             'thumbnail' => $thumbnailPath,
+            'thumbnail_alt' => $validated['thumbnail_alt'] ?? null,
             'status' => $validated['status'],
             'published_at' => $publishedAt,
-            'views_count' => 0,
+            'views_count' => isset($validated['views_count']) ? (int)$validated['views_count'] : 0,
         ]);
 
         // Proses tags yang dipilih
@@ -183,7 +188,11 @@ class ArticleController extends Controller
             'content' => ['required', 'string'],
             'status' => ['required', 'in:draft,scheduled,published'],
             'published_at' => ['nullable', 'date'],
-            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:5120'],
+            'thumbnail_url_input' => ['nullable', 'string', 'max:500'],
+            'thumbnail_alt' => ['nullable', 'string', 'max:255'],
+            'reset_thumbnail' => ['nullable', 'boolean'],
+            'views_count' => ['nullable', 'integer', 'min:0'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['exists:tags,id'],
             'new_tags' => ['nullable', 'string', 'max:255'],
@@ -193,6 +202,8 @@ class ArticleController extends Controller
             'excerpt.required' => 'Ringkasan panduan wajib diisi.',
             'content.required' => 'Konten panduan teknis wajib diisi.',
             'status.required' => 'Pilih status publikasi.',
+            'thumbnail.image' => 'File thumbnail harus berupa gambar (JPG, PNG, WebP, atau SVG).',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 5MB.',
         ]);
 
         // Perbarui slug jika judul berubah
@@ -207,9 +218,16 @@ class ArticleController extends Controller
             $article->slug = $slug;
         }
 
+        // Handle Opsi Reset / Hapus Thumbnail ke Dummy Bawaan
+        if ($request->boolean('reset_thumbnail')) {
+            if ($article->thumbnail && file_exists(public_path($article->thumbnail)) && str_starts_with($article->thumbnail, 'uploads/')) {
+                @unlink(public_path($article->thumbnail));
+            }
+            $article->thumbnail = null;
+        }
         // Upload thumbnail baru jika ada
-        if ($request->hasFile('thumbnail')) {
-            if ($article->thumbnail && file_exists(public_path($article->thumbnail))) {
+        elseif ($request->hasFile('thumbnail')) {
+            if ($article->thumbnail && file_exists(public_path($article->thumbnail)) && str_starts_with($article->thumbnail, 'uploads/')) {
                 @unlink(public_path($article->thumbnail));
             }
 
@@ -218,6 +236,13 @@ class ArticleController extends Controller
             $file->move(public_path('uploads/thumbnails'), $fileName);
             $article->thumbnail = 'uploads/thumbnails/' . $fileName;
         }
+        // Jika admin memasukkan path/URL manual
+        elseif ($request->filled('thumbnail_url_input')) {
+            $article->thumbnail = trim($validated['thumbnail_url_input']);
+        }
+
+        // Perbarui Alt Text Thumbnail
+        $article->thumbnail_alt = $validated['thumbnail_alt'] ?? null;
 
         // Tanggal publikasi
         if ($validated['status'] === 'published') {
@@ -226,6 +251,11 @@ class ArticleController extends Controller
             $publishedAt = !empty($validated['published_at']) ? Carbon::parse($validated['published_at']) : ($article->published_at ?: now()->addDay());
         } else {
             $publishedAt = null;
+        }
+
+        // Update popularitas (views_count) jika diisi
+        if (isset($validated['views_count'])) {
+            $article->views_count = (int)$validated['views_count'];
         }
 
         $article->category_id = $validated['category_id'];
@@ -266,7 +296,7 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article): RedirectResponse
     {
-        if ($article->thumbnail && file_exists(public_path($article->thumbnail))) {
+        if ($article->thumbnail && file_exists(public_path($article->thumbnail)) && str_starts_with($article->thumbnail, 'uploads/')) {
             @unlink(public_path($article->thumbnail));
         }
 

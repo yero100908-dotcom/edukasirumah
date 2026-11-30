@@ -314,13 +314,18 @@
                     </div>
                 </div>
 
-                <!-- KARTU THUMBNAIL (GAMBAR SAMPUL) -->
+                <!-- KARTU THUMBNAIL (GAMBAR SAMPUL & DUMMY VISUAL) -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                    <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
-                        Gambar Sampul (Thumbnail)
+                    <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
+                        <span>Gambar Sampul (Thumbnail)</span>
+                        <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-bold">Fallback Siap</span>
                     </h3>
 
+                    <!-- Upload File Gambar Baru -->
                     <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Unggah File Gambar
+                        </label>
                         <input 
                             type="file" 
                             name="thumbnail" 
@@ -328,12 +333,62 @@
                             accept="image/*"
                             @change="previewThumbnail($event)"
                             class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                        <span class="text-[11px] text-slate-400 block mt-1.5">Bila dikosongkan, diagram teknis otomatis akan digunakan.</span>
+                        <span class="text-[11px] text-slate-400 block mt-1.5">Format JPG, PNG, WebP, atau SVG (Maksimal 5MB).</span>
                     </div>
 
+                    <!-- Input Opsi Path / URL Gambar Eksternal -->
+                    <div>
+                        <label for="thumbnail_url_input" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Atau Masukkan URL / Path Gambar
+                        </label>
+                        <input 
+                            type="text" 
+                            name="thumbnail_url_input" 
+                            id="thumbnail_url_input" 
+                            value="{{ old('thumbnail_url_input') }}"
+                            placeholder="Contoh: https://domain.com/foto.jpg atau images/dummy/default-construction.svg" 
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                    </div>
+
+                    <!-- Alt Text / Keterangan Gambar -->
+                    <div>
+                        <label for="thumbnail_alt" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Keterangan Gambar (Alt Text)
+                        </label>
+                        <input 
+                            type="text" 
+                            name="thumbnail_alt" 
+                            id="thumbnail_alt" 
+                            value="{{ old('thumbnail_alt') }}"
+                            placeholder="Deskripsi singkat gambar untuk aksesibilitas..." 
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                    </div>
+
+                    <!-- Pratinjau Gambar yang Dipilih -->
                     <div x-show="thumbUrl" x-cloak class="mt-2 pt-2 border-t border-slate-100">
-                        <span class="text-xs font-semibold text-slate-600 block mb-1.5">Pratinjau Sampul:</span>
+                        <span class="text-xs font-semibold text-slate-600 block mb-1.5">Pratinjau Gambar Baru:</span>
                         <img :src="thumbUrl" class="w-full h-36 object-cover rounded-xl border border-slate-200 shadow-2xs">
+                    </div>
+
+                    <!-- Keterangan Dummy Otomatis -->
+                    <div x-show="!thumbUrl" class="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[11px] text-slate-600 space-y-1">
+                        <span class="font-bold text-slate-800 block">✓ Gambar Dummy Otomatis:</span>
+                        <p>Jika dikosongkan, sistem otomatis menerapkan gambar vektor teknis RumahCraft sesuai kategori yang dipilih sehingga tidak akan pernah menampilkan gambar kosong/rusak.</p>
+                    </div>
+
+                    <!-- Pengaturan Popularitas & Urutan 5 Edukasi Teratas -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <label for="views_count" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Popularitas / Angka Pembaca Awal
+                        </label>
+                        <input 
+                            type="number" 
+                            name="views_count" 
+                            id="views_count" 
+                            min="0"
+                            value="{{ old('views_count', 0) }}"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                        <span class="text-[10px] text-slate-400 block mt-1">Mempengaruhi urutan pemeringkatan di <strong>5 Edukasi Teratas &amp; Relevan</strong>.</span>
                     </div>
                 </div>
 
@@ -348,7 +403,7 @@
 
 @push('scripts')
 <script>
-window.articleEditor = function() {
+function articleEditor() {
     return {
         articleTitle: @js(old('title', '')),
         articleContent: @js(old('content', '')),
@@ -461,10 +516,6 @@ window.articleEditor = function() {
     };
 };
 
-document.addEventListener('alpine:init', () => {
-    if (window.Alpine && typeof window.articleEditor === 'function') {
-        Alpine.data('articleEditor', window.articleEditor);
-    }
-});
+
 </script>
 @endpush

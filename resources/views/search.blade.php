@@ -102,30 +102,52 @@
         @if($articles->count() > 0)
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 @foreach($articles as $article)
-                    <article class="bg-white border border-slate-200/90 rounded-xl overflow-hidden hover:border-slate-300 transition-all flex flex-col justify-between group shadow-2xs">
+                    <article class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:border-slate-300 transition-all flex flex-col justify-between group shadow-2xs">
                         
-                        <div class="p-6 space-y-3.5">
-                            <div class="flex items-center justify-between text-xs text-slate-500">
-                                <a href="{{ route('search', ['category' => $article->category->slug]) }}" class="font-medium text-[#C2410C] uppercase tracking-wider text-[11px] hover:underline">
-                                    {{ $article->category->name }}
-                                </a>
-                                <span class="text-slate-400">
-                                    {{ $article->reading_time }} mnt baca
-                                </span>
+                        <div>
+                            <!-- Header Thumbnail Proporsional (Fallback Dummy Terintegrasi) -->
+                            <a href="{{ route('articles.show', $article->slug) }}" class="relative aspect-video w-full overflow-hidden bg-slate-900 block group-hover:opacity-95">
+                                <img 
+                                    src="{{ $article->thumbnail_url }}" 
+                                    alt="{{ $article->thumbnail_alt }}" 
+                                    loading="lazy"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/dummy/default-architecture.svg') }}';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                
+                                <div class="absolute top-3 left-3">
+                                    <span class="px-2.5 py-1 bg-slate-900/85 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-wider rounded-md">
+                                        {{ $article->category->name }}
+                                    </span>
+                                </div>
+
+                                <div class="absolute bottom-2.5 right-2.5">
+                                    <span class="px-2 py-0.5 bg-black/60 backdrop-blur-xs text-white/90 text-[10px] font-mono rounded">
+                                        {{ $article->reading_time }} mnt baca
+                                    </span>
+                                </div>
+                            </a>
+
+                            <div class="p-5 sm:p-6 space-y-2.5">
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <a href="{{ route('search', ['category' => $article->category->slug]) }}" class="font-bold text-[#C2410C] uppercase tracking-wider text-[11px] hover:underline">
+                                        {{ $article->category->name }}
+                                    </a>
+                                    <span>{{ $article->published_at ? $article->published_at->locale('id')->isoFormat('D MMM Y') : 'Terbaru' }}</span>
+                                </div>
+
+                                <h3 class="font-editorial font-bold text-base sm:text-lg text-slate-900 group-hover:text-[#C2410C] transition-colors leading-snug line-clamp-2">
+                                    <a href="{{ route('articles.show', $article->slug) }}" title="{{ $article->title }}">
+                                        {{ $article->title }}
+                                    </a>
+                                </h3>
+
+                                <p class="text-slate-600 text-xs sm:text-sm leading-relaxed font-sans line-clamp-3">
+                                    {{ $article->excerpt }}
+                                </p>
                             </div>
-
-                            <h3 class="font-editorial font-bold text-lg text-slate-900 group-hover:text-[#C2410C] transition-colors leading-snug line-clamp-2">
-                                <a href="{{ route('articles.show', $article->slug) }}">
-                                    {{ $article->title }}
-                                </a>
-                            </h3>
-
-                            <p class="text-slate-600 text-sm leading-relaxed font-sans line-clamp-3">
-                                {{ $article->excerpt }}
-                            </p>
                         </div>
 
-                        <div class="px-6 py-4 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <div class="px-5 sm:px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                             <div class="flex flex-wrap gap-1">
                                 @foreach($article->tags->take(2) as $tag)
                                     <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-600">
@@ -133,7 +155,7 @@
                                     </span>
                                 @endforeach
                             </div>
-                            <span class="text-[11px] text-slate-400">
+                            <span class="text-[11px] text-slate-400 font-mono">
                                 {{ number_format($article->views_count, 0, ',', '.') }} baca
                             </span>
                         </div>

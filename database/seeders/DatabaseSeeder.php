@@ -18,13 +18,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Superadmin
+        // 1. Akun Superadmin & Editor (Dukungan domain edukasirumahan.id & rumahcraft.id)
         $admin = Admin::updateOrCreate(
             ['email' => 'admin@edukasirumahan.id'],
             [
                 'name' => 'Ir. Bambang Sudibyo, M.T.',
                 'password' => Hash::make('admin123'),
                 'role' => 'superadmin',
+            ]
+        );
+
+        Admin::updateOrCreate(
+            ['email' => 'admin@rumahcraft.id'],
+            [
+                'name' => 'Ir. Bambang Sudibyo, M.T.',
+                'password' => Hash::make('admin123'),
+                'role' => 'superadmin',
+            ]
+        );
+
+        Admin::updateOrCreate(
+            ['email' => 'editor@rumahcraft.id'],
+            [
+                'name' => 'Dimas Prakoso, S.T.',
+                'password' => Hash::make('admin123'),
+                'role' => 'editor',
             ]
         );
 

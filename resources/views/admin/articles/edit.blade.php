@@ -314,22 +314,52 @@
                     </div>
                 </div>
 
-                <!-- KARTU THUMBNAIL (GAMBAR SAMPUL) -->
+                <!-- KARTU THUMBNAIL (GAMBAR SAMPUL & DUMMY VISUAL) -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                    <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">
-                        Gambar Sampul (Thumbnail)
+                    <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
+                        <span>Gambar Sampul (Thumbnail)</span>
+                        <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-bold">Fallback Siap</span>
                     </h3>
 
-                    @if($article->thumbnail_url)
-                        <div>
-                            <span class="text-xs font-semibold text-slate-500 block mb-1.5">Gambar Sampul Aktif:</span>
-                            <img src="{{ $article->thumbnail_url }}" alt="{{ $article->title }}" class="w-full h-36 object-cover rounded-xl border border-slate-200 shadow-2xs">
+                    <!-- Gambar Saat Ini Aktif -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-semibold text-slate-700">Gambar Saat Ini:</span>
+                            @if($article->thumbnail)
+                                <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">Kustom</span>
+                            @else
+                                <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Dummy Otomatis</span>
+                            @endif
+                        </div>
+                        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-16/10">
+                            <img 
+                                src="{{ $article->thumbnail_url }}" 
+                                alt="{{ $article->thumbnail_alt }}" 
+                                class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <!-- Opsi Reset ke Gambar Dummy -->
+                    @if($article->thumbnail)
+                        <div class="p-3 bg-amber-50 border border-amber-200/80 rounded-xl">
+                            <label class="flex items-start space-x-2 cursor-pointer select-none">
+                                <input 
+                                    type="checkbox" 
+                                    name="reset_thumbnail" 
+                                    value="1" 
+                                    class="rounded border-amber-300 text-[#C2410C] focus:ring-[#C2410C] mt-0.5">
+                                <span class="text-xs text-amber-900 leading-snug">
+                                    <strong>Reset ke Gambar Dummy Default</strong><br>
+                                    Hapus gambar kustom saat ini dan gunakan gambar vektor bawaan kategori.
+                                </span>
+                            </label>
                         </div>
                     @endif
 
+                    <!-- Ganti File Gambar Baru -->
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Ganti Gambar Sampul
+                            Ganti dengan File Gambar Baru
                         </label>
                         <input 
                             type="file" 
@@ -338,11 +368,59 @@
                             accept="image/*"
                             @change="previewThumbnail($event)"
                             class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                        <span class="text-[11px] text-slate-400 block mt-1">Mendukung format JPG, PNG, WebP, dan SVG (Maks. 5MB).</span>
                     </div>
 
+                    <!-- Input Opsi Path / URL Gambar Manual -->
+                    <div>
+                        <label for="thumbnail_url_input" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Atau Ganti URL / Path Gambar
+                        </label>
+                        <input 
+                            type="text" 
+                            name="thumbnail_url_input" 
+                            id="thumbnail_url_input" 
+                            value="{{ old('thumbnail_url_input', $article->thumbnail) }}"
+                            placeholder="https://... atau images/dummy/default-construction.svg" 
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                    </div>
+
+                    <!-- Alt Text / Keterangan Gambar -->
+                    <div>
+                        <label for="thumbnail_alt" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Keterangan Gambar (Alt Text)
+                        </label>
+                        <input 
+                            type="text" 
+                            name="thumbnail_alt" 
+                            id="thumbnail_alt" 
+                            value="{{ old('thumbnail_alt', $article->thumbnail_alt) }}"
+                            placeholder="Deskripsi singkat gambar untuk SEO & aksesibilitas..." 
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                    </div>
+
+                    <!-- Pratinjau Gambar Baru yang Baru Dipilih -->
                     <div x-show="thumbUrl" x-cloak class="mt-2 pt-2 border-t border-slate-100">
-                        <span class="text-xs font-semibold text-slate-600 block mb-1.5">Pratinjau Gambar Baru:</span>
+                        <span class="text-xs font-semibold text-emerald-700 block mb-1.5 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Pratinjau Gambar Pengganti:
+                        </span>
                         <img :src="thumbUrl" class="w-full h-36 object-cover rounded-xl border border-slate-200 shadow-2xs">
+                    </div>
+
+                    <!-- Pengaturan Popularitas & Urutan 5 Edukasi Teratas -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <label for="views_count" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Popularitas / Jumlah Pembaca (Views)
+                        </label>
+                        <input 
+                            type="number" 
+                            name="views_count" 
+                            id="views_count" 
+                            min="0"
+                            value="{{ old('views_count', $article->views_count) }}"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-1 focus:ring-[#2A5C82]">
+                        <span class="text-[10px] text-slate-400 block mt-1">Ubah angka ini untuk mengatur urutan peringkat artikel di rubrik <strong>5 Edukasi Teratas &amp; Relevan</strong>.</span>
                     </div>
                 </div>
 
@@ -357,7 +435,7 @@
 
 @push('scripts')
 <script>
-window.articleEditor = function() {
+function articleEditor() {
     return {
         articleTitle: @js(old('title', $article->title)),
         articleContent: @js(old('content', $article->content)),
@@ -459,12 +537,6 @@ window.articleEditor = function() {
             }
         }
     };
-};
-
-document.addEventListener('alpine:init', () => {
-    if (window.Alpine && typeof window.articleEditor === 'function') {
-        Alpine.data('articleEditor', window.articleEditor);
-    }
-});
+}
 </script>
 @endpush
